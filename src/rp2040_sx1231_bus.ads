@@ -42,4 +42,10 @@ package RP2040_SX1231_Bus is
    overriding
    function Now_Ms (Bus : RP2040_Bus) return SX1231_Codec.U64;
 
+   --  Per-boot session id for SX1231_Net's Net_Config.Session_Id. Samples
+   --  the RP2040 ring oscillator random bit (ROSC RANDOMBIT register,
+   --  16#4006_001C# bit 0). Entropy is for session uniqueness only, not
+   --  security.
+   function Boot_Session_Id return SX1231_Codec.U8;
+
 end RP2040_SX1231_Bus;

@@ -51,6 +51,18 @@ package body RP2040_SX1231_Bus is
    RESET_DONE_Addr : constant System.Address :=
      System.Storage_Elements.To_Address (16#4000_C008#);
 
+   --  RP2040 ROSC RANDOMBIT register. RP2040 datasheet register map:
+   --  ROSC base 16#4006_0000#, RANDOMBIT at offset 16#1C# (so
+   --  16#4006_001C#), bit 0 = RANDOMBIT (read-only). Verified against the
+   --  pinned rp2040_hal 3.x SVD package RP2040_SVD.ROSC
+   --  (rp2040_svd-rosc.ads: ROSC_Base = 16#40060000#, ROSC_Peripheral
+   --  RANDOMBIT at 16#1C#, RANDOMBIT_Register.RANDOMBIT at bit 0). The
+   --  datasheet notes the bit reflects the free-running ring oscillator
+   --  output, so entropy is for session uniqueness only, not security.
+   ROSC_RANDOMBIT_Addr : constant System.Address :=
+     System.Storage_Elements.To_Address (16#4006_001C#);
+   ROSC_RANDOMBIT_Mask : constant HAL.UInt32 := 16#01#;
+
    CLK_PERI_ENABLE : constant HAL.UInt32 := 2 ** 11;
    SPI1_RESET_BIT  : constant HAL.UInt32 := 2 ** 17;
 
@@ -207,5 +219,23 @@ package body RP2040_SX1231_Bus is
       return SX1231_Codec.U64
         (To_Duration (Clock - Epoch) * 1_000.0);
    end Now_Ms;
+
+   function Boot_Session_Id return SX1231_Codec.U8 is
+      P       : constant U32_Regs.Object_Pointer :=
+        U32_Regs.To_Pointer (ROSC_RANDOMBIT_Addr);
+      Result  : SX1231_Codec.U8 := 0;
+      Bit_Idx : Natural range 0 .. 7 := 0;
+   begin
+      --  Sample the free-running ring oscillator bit 32 times (>= 16),
+      --  folding each sample into the next bit position (four passes over
+      --  the byte). Entropy is for session uniqueness only, not security.
+      for I in 1 .. 32 loop
+         if (HAL.UInt32 (P.all) and ROSC_RANDOMBIT_Mask) /= 0 then
+            Result := Result xor SX1231_Codec.U8 (2 ** Bit_Idx);
+         end if;
+         Bit_Idx := (Bit_Idx + 1) mod 8;
+      end loop;
+      return Result;
+   end Boot_Session_Id;
 
 end RP2040_SX1231_Bus;

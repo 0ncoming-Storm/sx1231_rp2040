@@ -39,6 +39,12 @@ edge), 4 MHz.
 - `Set_Reset`: drives RST high when `Active = True` and low otherwise.
 - `Read_DIO0`: reads GPIO21.
 - `Delay_Us` and `Now_Ms`: implemented with `Ada.Real_Time`.
+- `Boot_Session_Id`: returns a `U8` boot-session id for
+  `SX1231_Net.Net_Config.Session_Id`. It samples bit 0 of the RP2040 ROSC
+  `RANDOMBIT` register at `16#4006_001C#` (ROSC base `16#4006_0000#` +
+  offset `16#1C#`; verified in the pinned `rp2040_hal` 3.x
+  `RP2040_SVD.ROSC` package) 32 times and folds the samples into a byte.
+  Entropy is for session uniqueness only, not security.
 
 No SPI or GPIO work is done inside interrupt handlers.
 
