@@ -10,6 +10,7 @@ package body RP2040_SX1231_Bus is
 
    use type HAL.UInt32;
    use type RP.SPI.SPI_Number;
+   use type SX1231_Codec.U8;
 
    Epoch : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
 
