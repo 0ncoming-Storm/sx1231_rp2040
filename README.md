@@ -56,6 +56,13 @@ is bounded: the FIFO polling loops use `Poll_Limit = 50_000`, and the SPI and
 control loops iterate over fixed array ranges or the configured iteration
 bound.
 
+## Related crates
+
+- [sx1231](https://github.com/0ncoming-Storm/sx1231) — the driver
+  whose `Radio_Bus` interface this crate implements.
+- [sx1231_net](https://github.com/0ncoming-Storm/sx1231_net) — link
+  layer that can run over this adapter (see `Boot_Session_Id`).
+
 ## License
 
 MIT. See `LICENSE`.
